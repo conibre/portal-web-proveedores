@@ -1,6 +1,6 @@
 # Portal Web de Gestión de Proveedores
 
-Portal Web de Gestión de Proveedores es un sistema desarrollado como proyecto final de la materia **Proyecto Final** de la carrera **Analista de Sistemas** del **Instituto Argentino de Estudios Superiores (IADES)**.
+Portal Web de Gestión de Proveedores es un sistema desarrollado como proyecto final de la materia **Proyecto Final** de la carrera **Analista de Sistemas** del **Instituto Argentino de Educacion secundaria y superior**.
 
 El objetivo del proyecto es aplicar los conocimientos adquiridos durante la carrera mediante el desarrollo de una aplicación web para la gestión de proveedores, usuarios, facturas y pagos, utilizando **Python**, **Flask** y **MongoDB**, implementando una arquitectura organizada por capas y buenas prácticas de desarrollo.
 
@@ -201,10 +201,10 @@ Como posibles mejoras para futuras versiones del sistema se contemplan las sigui
 
 **José Ricardo Miranda**
 
-Proyecto desarrollado como trabajo final de la materia **Proyecto Final** de la carrera **Analista de Sistemas** del **Instituto Argentino de Estudios Superiores (IADES)**.
+Proyecto desarrollado como trabajo final de la materia **Proyecto Final** de la carrera **Analista de Sistemas** del **Instituto Argentino de Educacion Secundaria y Superior (IADES)**.
 
 ---
 
 # Licencia
 
-Este proyecto fue desarrollado con fines exclusivamente académicos como trabajo final de la carrera Analista de Sistemas del Instituto Argentino de Estudios Superiores (IADES).
+Este proyecto fue desarrollado con fines exclusivamente académicos como trabajo final de la carrera Analista de Sistemas del Instituto Argentino de Educacion Secundaria y Superior (IADES).
