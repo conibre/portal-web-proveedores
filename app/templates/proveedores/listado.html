@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>Proveedores | Portal de Proveedores</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 30px;
+            font-family: Arial, sans-serif;
+            background: #f1f5f9;
+            color: #1e293b;
+        }
+
+        .contenedor {
+            max-width: 1200px;
+            margin: auto;
+        }
+
+        .encabezado {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        h1 {
+            margin-top: 0;
+            margin-bottom: 14px;
+        }
+
+        .tabla-contenedor {
+            overflow-x: auto;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, .06);
+        }
+
+        table {
+            width: 100%;
+            min-width: 850px;
+            border-collapse: collapse;
+            background: white;
+        }
+
+        th,
+        td {
+            padding: 12px;
+            border-bottom: 1px solid #e2e8f0;
+            text-align: left;
+            vertical-align: middle;
+        }
+
+        th {
+            background: #1e293b;
+            color: white;
+        }
+
+        tbody tr:hover {
+            background: #f8fafc;
+        }
+
+        .boton {
+            display: inline-block;
+            padding: 8px 14px;
+            border: none;
+            border-radius: 5px;
+            text-decoration: none;
+            color: white;
+            background: #2563eb;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .boton:hover {
+            background: #1d4ed8;
+        }
+
+        .volver {
+            background: #64748b;
+        }
+
+        .volver:hover {
+            background: #475569;
+        }
+
+        .boton-desactivar {
+            background: #dc2626;
+        }
+
+        .boton-desactivar:hover {
+            background: #b91c1c;
+        }
+
+        .boton-activar {
+            background: #16a34a;
+        }
+
+        .boton-activar:hover {
+            background: #15803d;
+        }
+
+        .acciones {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        .acciones form {
+            display: inline;
+            margin: 0;
+        }
+
+        .mensaje {
+            margin-bottom: 20px;
+            padding: 12px;
+            border-radius: 5px;
+        }
+
+        .success {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .danger {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .warning {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .activo {
+            color: #15803d;
+            font-weight: bold;
+        }
+
+        .inactivo {
+            color: #b91c1c;
+            font-weight: bold;
+        }
+
+        .sin-registros {
+            padding: 20px;
+            background: white;
+            border-radius: 8px;
+            color: #475569;
+        }
+
+        @media (max-width: 700px) {
+            body {
+                padding: 18px;
+            }
+
+            .encabezado {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .encabezado .boton {
+                width: 100%;
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<main class="contenedor">
+
+    <div class="encabezado">
+
+        <div>
+            <h1>Gestión de proveedores</h1>
+
+            <a
+                class="boton volver"
+                href="{{ url_for('auth.dashboard') }}"
+            >
+                Volver al panel
+            </a>
+        </div>
+
+        <a
+            class="boton"
+            href="{{ url_for('proveedores.nuevo') }}"
+        >
+            Nuevo proveedor
+        </a>
+
+    </div>
+
+    {% with mensajes = get_flashed_messages(with_categories=true) %}
+        {% for categoria, mensaje in mensajes %}
+            <div class="mensaje {{ categoria }}">
+                {{ mensaje }}
+            </div>
+        {% endfor %}
+    {% endwith %}
+
+    {% if proveedores %}
+
+        <div class="tabla-contenedor">
+
+            <table>
+
+                <thead>
+                    <tr>
+                        <th>Razón social</th>
+                        <th>CUIT</th>
+                        <th>Correo</th>
+                        <th>Condición</th>
+                        <th>Estado</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for proveedor in proveedores %}
+
+                        <tr>
+
+                            <td>
+                                {{ proveedor.razon_social }}
+                            </td>
+
+                            <td>
+                                {{ proveedor.cuit }}
+                            </td>
+
+                            <td>
+                                {{ proveedor.email }}
+                            </td>
+
+                            <td>
+                                {{ proveedor.condicion_pago }} días
+                            </td>
+
+                            <td class="{{ proveedor.estado }}">
+                                {{ proveedor.estado|capitalize }}
+                            </td>
+
+                            <td>
+
+                                <div class="acciones">
+
+                                    <a
+                                        class="boton"
+                                        href="{{ url_for(
+                                            'proveedores.editar',
+                                            proveedor_id=proveedor._id
+                                        ) }}"
+                                    >
+                                        Editar
+                                    </a>
+
+                                    {% if proveedor.estado == "activo" %}
+
+                                        <form
+                                            method="POST"
+                                            action="{{ url_for(
+                                                'proveedores.cambiar_estado',
+                                                proveedor_id=proveedor._id,
+                                                nuevo_estado='inactivo'
+                                            ) }}"
+                                            onsubmit="return confirm(
+                                                '¿Desea desactivar este proveedor?'
+                                            );"
+                                        >
+                                            <button
+                                                class="boton boton-desactivar"
+                                                type="submit"
+                                            >
+                                                Desactivar
+                                            </button>
+                                        </form>
+
+                                    {% else %}
+
+                                        <form
+                                            method="POST"
+                                            action="{{ url_for(
+                                                'proveedores.cambiar_estado',
+                                                proveedor_id=proveedor._id,
+                                                nuevo_estado='activo'
+                                            ) }}"
+                                            onsubmit="return confirm(
+                                                '¿Desea activar este proveedor?'
+                                            );"
+                                        >
+                                            <button
+                                                class="boton boton-activar"
+                                                type="submit"
+                                            >
+                                                Activar
+                                            </button>
+                                        </form>
+
+                                    {% endif %}
+
+                                </div>
+
+                            </td>
+
+                        </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    {% else %}
+
+        <div class="sin-registros">
+            Todavía no existen proveedores registrados.
+        </div>
+
+    {% endif %}
+
+</main>
+
+</body>
+</html>

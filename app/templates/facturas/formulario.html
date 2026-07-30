@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>
+        Nueva factura | Portal de Proveedores
+    </title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 30px;
+            font-family: Arial, sans-serif;
+            background-color: #f1f5f9;
+            color: #1e293b;
+        }
+
+        .contenedor {
+            width: 100%;
+            max-width: 750px;
+            margin: auto;
+            padding: 30px;
+            background-color: white;
+            border-radius: 10px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, .10);
+        }
+
+        h1 {
+            margin-top: 0;
+            margin-bottom: 25px;
+            color: #263238;
+        }
+
+        .campo {
+            margin-bottom: 18px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 6px;
+            font-weight: bold;
+            color: #37474f;
+        }
+
+        input,
+        select,
+        textarea {
+            width: 100%;
+            padding: 11px;
+            border: 1px solid #b0bec5;
+            border-radius: 5px;
+            background: white;
+            font: inherit;
+        }
+
+        input:focus,
+        select:focus,
+        textarea:focus {
+            outline: none;
+            border-color: #2563eb;
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, .15);
+        }
+
+        textarea {
+            min-height: 90px;
+            resize: vertical;
+        }
+
+        .acciones {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 25px;
+        }
+
+        .boton {
+            display: inline-block;
+            padding: 11px 18px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            text-decoration: none;
+            font: inherit;
+        }
+
+        .boton-guardar {
+            background-color: #1976d2;
+            color: white;
+        }
+
+        .boton-guardar:hover {
+            background-color: #1565c0;
+        }
+
+        .boton-guardar:disabled {
+            background-color: #94a3b8;
+            cursor: not-allowed;
+        }
+
+        .boton-cancelar {
+            background-color: #607d8b;
+            color: white;
+        }
+
+        .boton-cancelar:hover {
+            background-color: #455a64;
+        }
+
+        .mensaje {
+            margin-bottom: 18px;
+            padding: 12px;
+            border-radius: 5px;
+        }
+
+        .mensaje-success {
+            background-color: #dcfce7;
+            color: #166534;
+        }
+
+        .mensaje-danger,
+        .mensaje-error {
+            background-color: #fee2e2;
+            color: #991b1b;
+        }
+
+        .mensaje-warning {
+            background-color: #fef3c7;
+            color: #92400e;
+        }
+
+        .mensaje-info {
+            background-color: #e0f2fe;
+            color: #075985;
+        }
+
+        .ayuda {
+            margin-top: 6px;
+            font-size: 13px;
+            color: #607d8b;
+        }
+
+        .error-local {
+            display: none;
+            margin-top: 7px;
+            color: #b91c1c;
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        .campo-oculto {
+            display: none;
+        }
+
+        .sin-proveedores {
+            margin-bottom: 20px;
+            padding: 14px;
+            border-radius: 5px;
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        @media (max-width: 650px) {
+            body {
+                padding: 18px;
+            }
+
+            .contenedor {
+                padding: 22px;
+            }
+
+            .acciones {
+                flex-direction: column;
+            }
+
+            .boton {
+                width: 100%;
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<main class="contenedor">
+
+    <h1>Registrar nueva factura</h1>
+
+    {% with mensajes = get_flashed_messages(
+        with_categories=true
+    ) %}
+        {% for categoria, mensaje in mensajes %}
+            <div
+                class="mensaje mensaje-{{ categoria }}"
+                role="alert"
+            >
+                {{ mensaje }}
+            </div>
+        {% endfor %}
+    {% endwith %}
+
+    {% if not proveedores %}
+
+        <div
+            class="sin-proveedores"
+            role="alert"
+        >
+            No existen proveedores activos disponibles.
+            Debe registrar o activar un proveedor antes de cargar
+            una factura.
+        </div>
+
+    {% endif %}
+
+    <form
+        method="POST"
+        id="formulario_factura"
+    >
+
+        <div class="campo">
+
+            <label for="numero">
+                Número de factura
+            </label>
+
+            <input
+                type="text"
+                id="numero"
+                name="numero"
+                value="{{ request.form.get('numero', '') }}"
+                placeholder="Ejemplo: A-0001-00001234"
+                maxlength="40"
+                autocomplete="off"
+                autofocus
+                required
+            >
+
+        </div>
+
+        <div class="campo">
+
+            <label for="proveedor_id">
+                Proveedor
+            </label>
+
+            <select
+                id="proveedor_id"
+                name="proveedor_id"
+                required
+                {% if not proveedores %}
+                    disabled
+                {% endif %}
+            >
+
+                <option value="">
+                    Seleccione un proveedor
+                </option>
+
+                {% for proveedor in proveedores %}
+
+                    <option
+                        value="{{ proveedor['_id'] }}"
+                        {% if request.form.get(
+                            'proveedor_id'
+                        ) == proveedor['_id']|string %}
+                            selected
+                        {% endif %}
+                    >
+                        {{ proveedor["razon_social"] }}
+                        - CUIT {{ proveedor["cuit"] }}
+                    </option>
+
+                {% endfor %}
+
+            </select>
+
+        </div>
+
+        <div class="campo">
+
+            <label for="fecha">
+                Fecha de emisión
+            </label>
+
+            <input
+                type="date"
+                id="fecha"
+                name="fecha"
+                value="{{ request.form.get('fecha', '') }}"
+                required
+            >
+
+        </div>
+
+        <div class="campo">
+
+            <label for="vencimiento">
+                Fecha de vencimiento
+            </label>
+
+            <input
+                type="date"
+                id="vencimiento"
+                name="vencimiento"
+                value="{{ request.form.get(
+                    'vencimiento',
+                    ''
+                ) }}"
+                required
+            >
+
+            <div
+                class="error-local"
+                id="error_fechas"
+                role="alert"
+            >
+                La fecha de vencimiento no puede ser anterior
+                a la fecha de emisión.
+            </div>
+
+        </div>
+
+        <div class="campo">
+
+            <label for="importe">
+                Importe
+            </label>
+
+            <input
+                type="number"
+                id="importe"
+                name="importe"
+                value="{{ request.form.get('importe', '') }}"
+                min="0.01"
+                step="0.01"
+                inputmode="decimal"
+                placeholder="0.00"
+                required
+            >
+
+            <div class="ayuda">
+                Ingrese un importe mayor que cero.
+            </div>
+
+        </div>
+
+        <div class="campo">
+
+            <label for="moneda">
+                Moneda
+            </label>
+
+            <select
+                id="moneda"
+                name="moneda"
+                required
+            >
+
+                <option value="">
+                    Seleccione una moneda
+                </option>
+
+                <option
+                    value="ARS"
+                    {% if request.form.get('moneda') == 'ARS' %}
+                        selected
+                    {% endif %}
+                >
+                    Pesos argentinos (ARS)
+                </option>
+
+                <option
+                    value="USD"
+                    {% if request.form.get('moneda') == 'USD' %}
+                        selected
+                    {% endif %}
+                >
+                    Dólares estadounidenses (USD)
+                </option>
+
+            </select>
+
+        </div>
+
+        <div
+            class="campo campo-oculto"
+            id="campo_tipo_cambio"
+        >
+
+            <label for="tipo_cambio">
+                Tipo de cambio
+            </label>
+
+            <input
+                type="number"
+                id="tipo_cambio"
+                name="tipo_cambio"
+                value="{{ request.form.get(
+                    'tipo_cambio',
+                    ''
+                ) }}"
+                min="0.01"
+                step="0.01"
+                inputmode="decimal"
+                placeholder="Ejemplo: 1450.75"
+            >
+
+            <div class="ayuda">
+                Este dato es obligatorio para facturas en USD.
+            </div>
+
+        </div>
+
+        <div class="campo">
+
+            <label for="observaciones">
+                Observaciones
+            </label>
+
+            <textarea
+                id="observaciones"
+                name="observaciones"
+                maxlength="500"
+                placeholder="Información adicional de la factura"
+            >{{ request.form.get('observaciones', '') }}</textarea>
+
+            <div class="ayuda">
+                Campo opcional. Máximo 500 caracteres.
+            </div>
+
+        </div>
+
+        <div class="acciones">
+
+            <button
+                type="submit"
+                class="boton boton-guardar"
+                id="boton_guardar"
+                {% if not proveedores %}
+                    disabled
+                {% endif %}
+            >
+                Guardar factura
+            </button>
+
+            <a
+                href="{{ url_for('facturas.listado') }}"
+                class="boton boton-cancelar"
+            >
+                Cancelar
+            </a>
+
+        </div>
+
+    </form>
+
+</main>
+
+<script>
+    const formulario = document.getElementById(
+        "formulario_factura"
+    );
+
+    const moneda = document.getElementById(
+        "moneda"
+    );
+
+    const campoTipoCambio = document.getElementById(
+        "campo_tipo_cambio"
+    );
+
+    const tipoCambio = document.getElementById(
+        "tipo_cambio"
+    );
+
+    const fecha = document.getElementById(
+        "fecha"
+    );
+
+    const vencimiento = document.getElementById(
+        "vencimiento"
+    );
+
+    const errorFechas = document.getElementById(
+        "error_fechas"
+    );
+
+    const botonGuardar = document.getElementById(
+        "boton_guardar"
+    );
+
+    function actualizarTipoCambio() {
+        const esDolar = moneda.value === "USD";
+
+        campoTipoCambio.classList.toggle(
+            "campo-oculto",
+            !esDolar
+        );
+
+        tipoCambio.required = esDolar;
+
+        if (!esDolar) {
+            tipoCambio.value = "";
+        }
+    }
+
+    function fechasValidas() {
+        if (
+            fecha.value &&
+            vencimiento.value &&
+            vencimiento.value < fecha.value
+        ) {
+            errorFechas.style.display = "block";
+            vencimiento.setCustomValidity(
+                "El vencimiento no puede ser anterior a la emisión."
+            );
+
+            return false;
+        }
+
+        errorFechas.style.display = "none";
+        vencimiento.setCustomValidity("");
+
+        return true;
+    }
+
+    moneda.addEventListener(
+        "change",
+        actualizarTipoCambio
+    );
+
+    fecha.addEventListener(
+        "change",
+        fechasValidas
+    );
+
+    vencimiento.addEventListener(
+        "change",
+        fechasValidas
+    );
+
+    formulario.addEventListener(
+        "submit",
+        function (evento) {
+            if (!fechasValidas()) {
+                evento.preventDefault();
+                vencimiento.focus();
+
+                return;
+            }
+
+            botonGuardar.disabled = true;
+            botonGuardar.textContent = "Guardando...";
+        }
+    );
+
+    actualizarTipoCambio();
+    fechasValidas();
+</script>
+
+</body>
+
+</html>

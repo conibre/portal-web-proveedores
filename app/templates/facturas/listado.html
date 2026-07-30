@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>Facturas</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f6f8;
+            margin: 0;
+            padding: 0;
+        }
+
+        .contenedor {
+            width: 95%;
+            max-width: 1200px;
+            margin: 40px auto;
+            background-color: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.10);
+        }
+
+        .encabezado {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        h1 {
+            margin: 0;
+            color: #263238;
+        }
+
+        .boton {
+            display: inline-block;
+            padding: 10px 16px;
+            border-radius: 5px;
+            text-decoration: none;
+            font-size: 14px;
+            border: none;
+            cursor: pointer;
+        }
+
+        .boton-nuevo {
+            background-color: #1976d2;
+            color: white;
+        }
+
+        .boton-volver {
+            background-color: #607d8b;
+            color: white;
+        }
+
+        .acciones-superiores {
+            display: flex;
+            gap: 10px;
+        }
+
+        .tabla-contenedor {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th,
+        td {
+            padding: 12px;
+            border-bottom: 1px solid #cfd8dc;
+            text-align: left;
+            white-space: nowrap;
+        }
+
+        th {
+            background-color: #eceff1;
+            color: #37474f;
+        }
+
+        tr:hover {
+            background-color: #fafafa;
+        }
+
+        .estado {
+            display: inline-block;
+            padding: 5px 9px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .estado-pendiente {
+            background-color: #fff3cd;
+            color: #856404;
+        }
+
+        .estado-pagada {
+            background-color: #d4edda;
+            color: #155724;
+        }
+
+        .estado-vencida {
+            background-color: #f8d7da;
+            color: #721c24;
+        }
+
+        .mensaje {
+            margin-bottom: 18px;
+            padding: 12px;
+            border-radius: 5px;
+        }
+
+        .mensaje-success {
+            background-color: #d4edda;
+            color: #155724;
+        }
+
+        .mensaje-danger {
+            background-color: #f8d7da;
+            color: #721c24;
+        }
+
+        .sin-registros {
+            padding: 25px;
+            text-align: center;
+            color: #607d8b;
+        }
+
+        .detalle-secundario {
+            display: block;
+            margin-top: 4px;
+            font-size: 12px;
+            color: #607d8b;
+        }
+
+        @media (max-width: 700px) {
+            .encabezado {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .acciones-superiores {
+                width: 100%;
+            }
+        }
+        form {
+            margin: 0;
+}
+
+        td .boton {
+            white-space: nowrap;
+}
+    </style>
+</head>
+
+<body>
+    <main class="contenedor">
+        <div class="encabezado">
+            <h1>Facturas registradas</h1>
+
+            <div class="acciones-superiores">
+                <a
+                    href="{{ url_for('auth.dashboard') }}"
+                    class="boton boton-volver"
+                >
+                    Volver al panel
+                </a>
+
+                <a
+                    href="{{ url_for('facturas.nueva') }}"
+                    class="boton boton-nuevo"
+                >
+                    Nueva factura
+                </a>
+            </div>
+        </div>
+
+        {% with mensajes = get_flashed_messages(
+            with_categories=true
+        ) %}
+            {% if mensajes %}
+                {% for categoria, mensaje in mensajes %}
+                    <div
+                        class="mensaje mensaje-{{ categoria }}"
+                    >
+                        {{ mensaje }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        {% if facturas %}
+            <div class="tabla-contenedor">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Número</th>
+                            <th>Proveedor</th>
+                            <th>Emisión</th>
+                            <th>Vencimiento</th>
+                            <th>Importe</th>
+                            <th>Tipo de cambio</th>
+                            <th>Total en ARS</th>
+                            <th>Estado</th>
+                            <th>Acciones</th>
+
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for factura in facturas %}
+                            {% set proveedor = factura.get(
+                                'proveedor'
+                            ) %}
+
+                            {% set estado_visual = factura.get(
+                                'estado_visual',
+                                factura.get('estado', 'pendiente')
+                            ) %}
+
+                            <tr>
+                                <td>
+                                    {{ factura["numero"] }}
+
+                                    {% if factura.get(
+                                        "observaciones"
+                                    ) %}
+                                        <span class="detalle-secundario">
+                                            {{ factura["observaciones"] }}
+                                        </span>
+                                    {% endif %}
+                                </td>
+
+                                <td>
+                                    {% if proveedor %}
+                                        {{ proveedor["razon_social"] }}
+
+                                        <span class="detalle-secundario">
+                                            CUIT {{ proveedor["cuit"] }}
+                                        </span>
+                                    {% else %}
+                                        Proveedor no disponible
+                                    {% endif %}
+                                </td>
+
+                                <td>
+                                    {{ factura["fecha"] }}
+                                </td>
+
+                                <td>
+                                    {{ factura["vencimiento"] }}
+                                </td>
+
+                                <td>
+                                    {% if factura["moneda"] == "USD" %}
+                                        USD
+                                    {% else %}
+                                        $
+                                    {% endif %}
+
+                                    {{ "%.2f"|format(
+                                        factura["importe"]
+                                    ) }}
+                                </td>
+
+                                <td>
+                                    {% if factura["moneda"] == "USD" %}
+                                        $
+                                        {{ "%.2f"|format(
+                                            factura["tipo_cambio"]
+                                        ) }}
+                                    {% else %}
+                                        No corresponde
+                                    {% endif %}
+                                </td>
+
+                                <td>
+                                    $
+                                    {{ "%.2f"|format(
+                                        factura.get(
+                                            "total_ars",
+                                            factura["importe"]
+                                        )
+                                    ) }}
+                                </td>
+
+                                <td>
+                                    <span
+                                        class="estado estado-{{ estado_visual }}"
+                                    >
+                                        {{ estado_visual|capitalize }}
+                                    </span>
+                                </td>
+                                <td>
+    {% if factura["estado"] == "pagada" %}
+        <form
+            method="POST"
+            action="{{ url_for(
+                'facturas.cambiar_estado',
+                factura_id=factura['_id'],
+                nuevo_estado='pendiente'
+            ) }}"
+        >
+            <button
+                type="submit"
+                class="boton boton-volver"
+            >
+                Marcar pendiente
+            </button>
+        </form>
+    {% else %}
+        <form
+            method="POST"
+            action="{{ url_for(
+                'facturas.cambiar_estado',
+                factura_id=factura['_id'],
+                nuevo_estado='pagada'
+            ) }}"
+        >
+            <button
+                type="submit"
+                class="boton boton-nuevo"
+            >
+                Marcar pagada
+            </button>
+        </form>
+    {% endif %}
+</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="sin-registros">
+                Todavía no hay facturas registradas.
+            </div>
+        {% endif %}
+    </main>
+</body>
+</html>

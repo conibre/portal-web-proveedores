@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>
+        {% if modo_edicion %}
+            Editar proveedor
+        {% else %}
+            Nuevo proveedor
+        {% endif %}
+        | Portal de Proveedores
+    </title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 30px;
+            font-family: Arial, sans-serif;
+            background: #f1f5f9;
+            color: #1e293b;
+        }
+
+        .contenedor {
+            max-width: 650px;
+            margin: auto;
+            padding: 30px;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, .10);
+        }
+
+        h1 {
+            margin-top: 0;
+            margin-bottom: 25px;
+        }
+
+        .campo {
+            margin-bottom: 18px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 6px;
+            font-weight: bold;
+        }
+
+        input,
+        select {
+            width: 100%;
+            padding: 11px;
+            border: 1px solid #cbd5e1;
+            border-radius: 5px;
+            background: white;
+            font: inherit;
+        }
+
+        input:focus,
+        select:focus {
+            outline: none;
+            border-color: #2563eb;
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, .15);
+        }
+
+        .ayuda {
+            display: block;
+            margin-top: 5px;
+            color: #64748b;
+            font-size: 13px;
+        }
+
+        .acciones {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 25px;
+        }
+
+        button,
+        .boton {
+            display: inline-block;
+            padding: 10px 18px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            text-decoration: none;
+            font: inherit;
+        }
+
+        button {
+            background: #2563eb;
+            color: white;
+        }
+
+        button:hover {
+            background: #1d4ed8;
+        }
+
+        .boton {
+            background: #64748b;
+            color: white;
+        }
+
+        .boton:hover {
+            background: #475569;
+        }
+
+        .mensaje {
+            margin-bottom: 20px;
+            padding: 12px;
+            border-radius: 5px;
+        }
+
+        .success {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .danger,
+        .error {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .warning {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .info {
+            background: #e0f2fe;
+            color: #075985;
+        }
+
+        @media (max-width: 650px) {
+            body {
+                padding: 18px;
+            }
+
+            .contenedor {
+                padding: 22px;
+            }
+
+            .acciones {
+                flex-direction: column;
+            }
+
+            button,
+            .boton {
+                width: 100%;
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+{% set proveedor_actual = proveedor if proveedor is defined else {} %}
+
+{% set condicion_seleccionada = request.form.get(
+    'condicion_pago',
+    proveedor_actual.get('condicion_pago', '') | string
+) %}
+
+<main class="contenedor">
+
+    <h1>
+        {% if modo_edicion %}
+            Editar proveedor
+        {% else %}
+            Nuevo proveedor
+        {% endif %}
+    </h1>
+
+    {% with mensajes = get_flashed_messages(with_categories=true) %}
+        {% for categoria, mensaje in mensajes %}
+            <div
+                class="mensaje {{ categoria }}"
+                role="alert"
+            >
+                {{ mensaje }}
+            </div>
+        {% endfor %}
+    {% endwith %}
+
+    <form method="POST">
+
+        <div class="campo">
+
+            <label for="razon_social">
+                Razón social
+            </label>
+
+            <input
+                type="text"
+                id="razon_social"
+                name="razon_social"
+                value="{{ request.form.get(
+                    'razon_social',
+                    proveedor_actual.get('razon_social', '')
+                ) }}"
+                maxlength="120"
+                autocomplete="organization"
+                autofocus
+                required
+            >
+
+        </div>
+
+        <div class="campo">
+
+            <label for="cuit">
+                CUIT
+            </label>
+
+            <input
+                type="text"
+                id="cuit"
+                name="cuit"
+                value="{{ request.form.get(
+                    'cuit',
+                    proveedor_actual.get('cuit', '')
+                ) }}"
+                maxlength="13"
+                placeholder="30-71234567-8"
+                inputmode="numeric"
+                autocomplete="off"
+                required
+            >
+
+            <small class="ayuda">
+                Ingrese el CUIT con o sin guiones.
+            </small>
+
+        </div>
+
+        <div class="campo">
+
+            <label for="email">
+                Correo electrónico
+            </label>
+
+            <input
+                type="email"
+                id="email"
+                name="email"
+                value="{{ request.form.get(
+                    'email',
+                    proveedor_actual.get('email', '')
+                ) }}"
+                maxlength="150"
+                autocomplete="email"
+                required
+            >
+
+        </div>
+
+        <div class="campo">
+
+            <label for="telefono">
+                Teléfono
+            </label>
+
+            <input
+                type="tel"
+                id="telefono"
+                name="telefono"
+                value="{{ request.form.get(
+                    'telefono',
+                    proveedor_actual.get('telefono', '')
+                ) }}"
+                maxlength="30"
+                autocomplete="tel"
+            >
+
+        </div>
+
+        <div class="campo">
+
+            <label for="direccion">
+                Dirección
+            </label>
+
+            <input
+                type="text"
+                id="direccion"
+                name="direccion"
+                value="{{ request.form.get(
+                    'direccion',
+                    proveedor_actual.get('direccion', '')
+                ) }}"
+                maxlength="180"
+                autocomplete="street-address"
+            >
+
+        </div>
+
+        <div class="campo">
+
+            <label for="condicion_pago">
+                Condición de pago
+            </label>
+
+            <select
+                id="condicion_pago"
+                name="condicion_pago"
+                required
+            >
+
+                <option value="">
+                    Seleccione una opción
+                </option>
+
+                {% for dias in [15, 30, 45, 60] %}
+
+                    <option
+                        value="{{ dias }}"
+                        {% if condicion_seleccionada == dias|string %}
+                            selected
+                        {% endif %}
+                    >
+                        {{ dias }} días
+                    </option>
+
+                {% endfor %}
+
+            </select>
+
+        </div>
+
+        <div class="acciones">
+
+            <button type="submit">
+                {% if modo_edicion %}
+                    Guardar cambios
+                {% else %}
+                    Guardar proveedor
+                {% endif %}
+            </button>
+
+            <a
+                class="boton"
+                href="{{ url_for('proveedores.listado') }}"
+            >
+                Cancelar
+            </a>
+
+        </div>
+
+    </form>
+
+</main>
+
+</body>
+</html>

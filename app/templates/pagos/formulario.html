@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>Registrar pago</title>
+
+    <style>
+        body{
+            font-family:Arial,sans-serif;
+            background:#f4f6f8;
+            margin:0;
+            padding:0;
+        }
+
+        .contenedor{
+            width:95%;
+            max-width:900px;
+            margin:40px auto;
+            background:white;
+            padding:30px;
+            border-radius:10px;
+            box-shadow:0 2px 10px rgba(0,0,0,.10);
+        }
+
+        h1{
+            margin-top:0;
+            color:#263238;
+        }
+
+        .grupo{
+            margin-bottom:18px;
+        }
+
+        label{
+            display:block;
+            font-weight:bold;
+            margin-bottom:6px;
+            color:#37474f;
+        }
+
+        input,
+        select,
+        textarea{
+            width:100%;
+            padding:10px;
+            border:1px solid #cfd8dc;
+            border-radius:5px;
+            box-sizing:border-box;
+            font-size:14px;
+        }
+
+        textarea{
+            resize:vertical;
+            min-height:90px;
+        }
+
+        .fila{
+            display:flex;
+            gap:20px;
+        }
+
+        .columna{
+            flex:1;
+        }
+
+        .acciones{
+            margin-top:25px;
+            display:flex;
+            gap:10px;
+        }
+
+        .boton{
+            padding:10px 18px;
+            border:none;
+            border-radius:5px;
+            text-decoration:none;
+            cursor:pointer;
+            font-size:14px;
+        }
+
+        .guardar{
+            background:#1976d2;
+            color:white;
+        }
+
+        .volver{
+            background:#607d8b;
+            color:white;
+        }
+
+        .mensaje{
+            padding:12px;
+            border-radius:5px;
+            margin-bottom:18px;
+        }
+
+        .mensaje-success{
+            background:#d4edda;
+            color:#155724;
+        }
+
+        .mensaje-danger{
+            background:#f8d7da;
+            color:#721c24;
+        }
+
+        .mensaje-warning{
+            background:#fff3cd;
+            color:#856404;
+        }
+
+        .mensaje-info{
+            background:#d1ecf1;
+            color:#0c5460;
+        }
+
+        @media(max-width:700px){
+
+            .fila{
+                flex-direction:column;
+                gap:0;
+            }
+
+        }
+    </style>
+
+</head>
+
+<body>
+
+<div class="contenedor">
+
+    <h1>Registrar pago</h1>
+
+    {% with mensajes=get_flashed_messages(with_categories=true) %}
+        {% if mensajes %}
+            {% for categoria,mensaje in mensajes %}
+                <div class="mensaje mensaje-{{ categoria }}">
+                    {{ mensaje }}
+                </div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+    {% if facturas %}
+
+    <form
+        method="POST"
+        action="{{ url_for('pagos.nuevo') }}"
+    >
+
+        <div class="grupo">
+
+            <label>
+                Factura
+            </label>
+
+            <select
+                name="factura_id"
+                required
+            >
+
+                <option value="">
+                    Seleccione una factura
+                </option>
+
+                {% for factura in facturas %}
+
+                    <option
+                        value="{{ factura['_id'] }}"
+                    >
+
+                        {{ factura.get("numero","") }}
+                        -
+                        {{ factura.get("proveedor_nombre","") }}
+
+                    </option>
+
+                {% endfor %}
+
+            </select>
+
+        </div>
+
+        <div class="fila">
+
+            <div class="columna">
+
+                <div class="grupo">
+
+                    <label>
+                        Fecha de pago
+                    </label>
+
+                    <input
+                        type="date"
+                        name="fecha_pago"
+                        required
+                    >
+
+                </div>
+
+            </div>
+
+            <div class="columna">
+
+                <div class="grupo">
+
+                    <label>
+                        Medio de pago
+                    </label>
+
+                    <select
+                        name="medio_pago"
+                        required
+                    >
+
+                        <option value="">
+                            Seleccione...
+                        </option>
+
+                        <option value="transferencia">
+                            Transferencia
+                        </option>
+
+                        <option value="cheque">
+                            Cheque
+                        </option>
+
+                        <option value="efectivo">
+                            Efectivo
+                        </option>
+
+                        <option value="tarjeta">
+                            Tarjeta
+                        </option>
+
+                        <option value="otro">
+                            Otro
+                        </option>
+
+                    </select>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="fila">
+
+            <div class="columna">
+
+                <div class="grupo">
+
+                    <label>
+                        Importe
+                    </label>
+
+                    <input
+                        type="number"
+                        step="0.01"
+                        name="importe"
+                        required
+                    >
+
+                </div>
+
+            </div>
+
+            <div class="columna">
+
+                <div class="grupo">
+
+                    <label>
+                        Referencia
+                    </label>
+
+                    <input
+                        type="text"
+                        name="referencia"
+                    >
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="grupo">
+
+            <label>
+                Observaciones
+            </label>
+
+            <textarea
+                name="observaciones"
+            ></textarea>
+
+        </div>
+
+        <div class="acciones">
+
+            <button
+                class="boton guardar"
+                type="submit"
+            >
+                Registrar pago
+            </button>
+
+            <a
+                href="{{ url_for('pagos.listado') }}"
+                class="boton volver"
+            >
+                Cancelar
+            </a>
+
+        </div>
+
+    </form>
+
+    {% else %}
+
+        <div class="mensaje mensaje-info">
+
+            No existen facturas pendientes para registrar pagos.
+
+        </div>
+
+        <a
+            href="{{ url_for('pagos.listado') }}"
+            class="boton volver"
+        >
+            Volver
+        </a>
+
+    {% endif %}
+
+</div>
+
+</body>
+</html>

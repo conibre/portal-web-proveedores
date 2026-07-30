@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>
+        Pagos | Portal de Proveedores
+    </title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 30px;
+            font-family: Arial, sans-serif;
+            background-color: #f1f5f9;
+            color: #1e293b;
+        }
+
+        .contenedor {
+            width: 100%;
+            max-width: 1200px;
+            margin: auto;
+            padding: 30px;
+            background-color: white;
+            border-radius: 10px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, .10);
+        }
+
+        .encabezado {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        h1 {
+            margin: 0;
+            color: #263238;
+        }
+
+        .acciones-superiores {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .boton {
+            display: inline-block;
+            padding: 10px 16px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            text-decoration: none;
+            font-size: 14px;
+            text-align: center;
+        }
+
+        .boton-nuevo {
+            background-color: #1976d2;
+            color: white;
+        }
+
+        .boton-nuevo:hover {
+            background-color: #1565c0;
+        }
+
+        .boton-volver {
+            background-color: #607d8b;
+            color: white;
+        }
+
+        .boton-volver:hover {
+            background-color: #455a64;
+        }
+
+        .tabla-contenedor {
+            overflow-x: auto;
+            border-radius: 8px;
+            border: 1px solid #e2e8f0;
+        }
+
+        table {
+            width: 100%;
+            min-width: 1000px;
+            border-collapse: collapse;
+            background: white;
+        }
+
+        th,
+        td {
+            padding: 12px;
+            border-bottom: 1px solid #cfd8dc;
+            text-align: left;
+            vertical-align: middle;
+            white-space: nowrap;
+        }
+
+        th {
+            background-color: #eceff1;
+            color: #37474f;
+        }
+
+        tbody tr:hover {
+            background-color: #f8fafc;
+        }
+
+        tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        .medio-pago {
+            display: inline-block;
+            padding: 5px 9px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: bold;
+            background-color: #e3f2fd;
+            color: #1565c0;
+        }
+
+        .importe {
+            font-weight: bold;
+            color: #263238;
+        }
+
+        .referencia {
+            color: #475569;
+        }
+
+        .observaciones {
+            min-width: 220px;
+            max-width: 320px;
+            white-space: normal;
+            overflow-wrap: anywhere;
+            color: #475569;
+        }
+
+        .mensaje {
+            margin-bottom: 18px;
+            padding: 12px;
+            border-radius: 5px;
+        }
+
+        .mensaje-success {
+            background-color: #dcfce7;
+            color: #166534;
+        }
+
+        .mensaje-danger,
+        .mensaje-error {
+            background-color: #fee2e2;
+            color: #991b1b;
+        }
+
+        .mensaje-warning {
+            background-color: #fef3c7;
+            color: #92400e;
+        }
+
+        .mensaje-info {
+            background-color: #e0f2fe;
+            color: #075985;
+        }
+
+        .sin-registros {
+            padding: 25px;
+            text-align: center;
+            border-radius: 8px;
+            background: #f8fafc;
+            color: #607d8b;
+        }
+
+        .detalle-secundario {
+            display: block;
+            margin-top: 4px;
+            font-size: 12px;
+            color: #607d8b;
+            white-space: normal;
+        }
+
+        @media (max-width: 700px) {
+            body {
+                padding: 18px;
+            }
+
+            .contenedor {
+                padding: 22px;
+            }
+
+            .encabezado {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .acciones-superiores {
+                width: 100%;
+                flex-direction: column;
+            }
+
+            .boton {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<main class="contenedor">
+
+    <div class="encabezado">
+
+        <h1>Pagos registrados</h1>
+
+        <div class="acciones-superiores">
+
+            <a
+                href="{{ url_for('auth.dashboard') }}"
+                class="boton boton-volver"
+            >
+                Volver al panel
+            </a>
+
+            <a
+                href="{{ url_for('pagos.nuevo') }}"
+                class="boton boton-nuevo"
+            >
+                Nuevo pago
+            </a>
+
+        </div>
+
+    </div>
+
+    {% with mensajes = get_flashed_messages(
+        with_categories=true
+    ) %}
+        {% for categoria, mensaje in mensajes %}
+
+            <div
+                class="mensaje mensaje-{{ categoria }}"
+                role="alert"
+            >
+                {{ mensaje }}
+            </div>
+
+        {% endfor %}
+    {% endwith %}
+
+    {% if pagos %}
+
+        <div class="tabla-contenedor">
+
+            <table>
+
+                <thead>
+                    <tr>
+                        <th>Fecha de pago</th>
+                        <th>Factura</th>
+                        <th>Proveedor</th>
+                        <th>Medio de pago</th>
+                        <th>Importe</th>
+                        <th>Referencia</th>
+                        <th>Observaciones</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for pago in pagos %}
+
+                        <tr>
+
+                            <td>
+                                {{ pago.get(
+                                    "fecha_pago",
+                                    "-"
+                                ) }}
+                            </td>
+
+                            <td>
+                                {{ pago.get(
+                                    "numero_factura",
+                                    pago.get(
+                                        "factura_numero",
+                                        "-"
+                                    )
+                                ) }}
+                            </td>
+
+                            <td>
+                                {{ pago.get(
+                                    "proveedor_nombre",
+                                    pago.get(
+                                        "razon_social",
+                                        "-"
+                                    )
+                                ) }}
+                            </td>
+
+                            <td>
+
+                                <span class="medio-pago">
+                                    {{ pago.get(
+                                        "medio_pago",
+                                        "-"
+                                    ) | replace(
+                                        "_",
+                                        " "
+                                    ) | capitalize }}
+                                </span>
+
+                            </td>
+
+                            <td class="importe">
+                                $
+                                {{ "%.2f" | format(
+                                    pago.get(
+                                        "importe",
+                                        0
+                                    ) | float
+                                ) }}
+                            </td>
+
+                            <td class="referencia">
+                                {{ pago.get(
+                                    "referencia",
+                                    "-"
+                                ) or "-" }}
+                            </td>
+
+                            <td class="observaciones">
+
+                                {% if pago.get("observaciones") %}
+
+                                    {{ pago.get(
+                                        "observaciones"
+                                    ) }}
+
+                                {% else %}
+
+                                    -
+
+                                {% endif %}
+
+                            </td>
+
+                        </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    {% else %}
+
+        <div class="sin-registros">
+            Todavía no hay pagos registrados.
+        </div>
+
+    {% endif %}
+
+</main>
+
+</body>
+
+</html>
